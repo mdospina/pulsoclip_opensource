@@ -1,0 +1,18 @@
+node_modules/
+out/
+dist/
+release/
+*.log
+.DS_Store
+.env
+.tmp/
+*.tsbuildinfo
+
+# Secrets and local state for the Cloudflare server (never commit)
+.dev.vars
+server/.dev.vars
+server/.wrangler/
+server/node_modules/
+.wrangler/
+release-*/
+instaladores/

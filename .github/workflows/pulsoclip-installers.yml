@@ -1,0 +1,54 @@
+name: PulsoClip installers
+
+# Builds the Windows installer and the macOS disk images (Apple Silicon and Intel) of the version in
+# package.json, and keeps them as downloadable artifacts of the run (kept for 14 days).
+# Start it by hand: Actions > PulsoClip installers > Run workflow.
+#
+# The builds are not code-signed yet (no certificate), so electron-builder is told not to look for one.
+# When signing is available, add the certificate secrets here and remove CSC_IDENTITY_AUTO_DISCOVERY.
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: windows
+            os: windows-latest
+            args: ''
+          - name: mac-apple-silicon
+            os: macos-latest
+            args: '--arm64'
+          - name: mac-intel
+            os: macos-latest
+            args: '--x64'
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build the installer
+        run: npm run package -- --publish never ${{ matrix.args }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pulsoclip-${{ matrix.name }}
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            release/*.exe
+            release/*.dmg
+            release/*.blockmap
+            release/latest*.yml

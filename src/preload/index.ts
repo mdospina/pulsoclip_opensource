@@ -161,6 +161,7 @@ const api = {
   deactivateLicense: (): Promise<LicenseSnapshot> => ipcRenderer.invoke('license:deactivate'),
   setLicenseCloud: (value: boolean): Promise<LicenseSnapshot> => ipcRenderer.invoke('license:setCloud', value),
   discoverYouTube: (term: string, region: string, options?: YouTubeDiscoverOptions): Promise<YouTubeVideo[]> => ipcRenderer.invoke('youtube:discover', term, region, options),
+  discoverYouTubeTrending: (): Promise<YouTubeVideo[]> => ipcRenderer.invoke('youtube:trending'),
   designThumbnail: (projectId: string, clipId: string): Promise<ThumbnailDraft> => ipcRenderer.invoke('thumbnail:design', projectId, clipId),
   generateThumbnail: (projectId: string, clipId: string, request: ThumbnailGenerateRequest): Promise<string> => ipcRenderer.invoke('thumbnail:generate', projectId, clipId, request),
   saveThumbnail: (bytes: Uint8Array): Promise<string | null> => ipcRenderer.invoke('thumbnail:save', bytes),

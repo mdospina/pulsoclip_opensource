@@ -863,6 +863,16 @@ export interface YouTubeVideo {
   live: boolean
   /** Published under a Creative Commons licence, so it may be reused with credit. */
   reusable: boolean
+  /** The uploader's own topic tags, when it set any. */
+  tags?: string[]
+  /** YouTube's category id ("20" is Gaming). */
+  categoryId?: string
+  /** When the channel was created, null when unknown. */
+  channelCreatedAt?: string | null
+  /** How many videos the channel has published, null when hidden. */
+  channelVideoCount?: number | null
+  /** Spoken language the uploader declared (two letters, e.g. "es"), when it did. */
+  language?: string
 }
 
 export interface YouTubeDiscoverOptions {
@@ -872,6 +882,8 @@ export interface YouTubeDiscoverOptions {
   duration?: 'any' | 'short' | 'medium' | 'long'
   /** ISO 639-1 language to favour in results (e.g. 'es'). */
   language?: string
+  /** How many pages of 50 results a topic search reads (1-3). Each page costs 100 units of the daily YouTube quota. */
+  pages?: number
 }
 
 export interface ThumbnailGenerateRequest {

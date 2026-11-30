@@ -1,6 +1,6 @@
 {
   "name": "pulsoclip",
-  "version": "0.17.5",
+  "version": "0.17.6",
   "description": "PulsoClip â€” AI video clipper, dubbing and thumbnails for creators",
   "main": "out/main/index.js",
   "author": "PulsoClip",

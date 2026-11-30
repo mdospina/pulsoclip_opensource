@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Flame, Search, SlidersHorizontal, TrendingUp } from 'lucide-react'
+import { EmergingChannels, TrendingNiches } from './YouTubeTrends'
 import type { YouTubeDiscoverOptions, YouTubeVideo } from '@shared/types'
 import {
   DEFAULT_FILTERS, NICHES, filterVideos, nicheKeywords, outlierRatio, topChannels, viralLabel, viralScore,
@@ -7,16 +8,17 @@ import {
 } from '@shared/youtubeViral'
 
 type Period = NonNullable<YouTubeDiscoverOptions['period']>
+type Mode = 'videos' | 'channels' | 'niches'
+
+const MODES: { value: Mode; label: string }[] = [
+  { value: 'videos', label: 'Videos' }, { value: 'channels', label: 'Canales emergentes' }, { value: 'niches', label: 'Nichos del momento' }
+]
 
 const compact = new Intl.NumberFormat('es', { notation: 'compact', maximumFractionDigits: 1 })
 
-const COUNTRIES: { code: string; name: string; language: string }[] = [
-  { code: 'CO', name: 'Colombia', language: 'es' }, { code: 'MX', name: 'México', language: 'es' },
-  { code: 'ES', name: 'España', language: 'es' }, { code: 'AR', name: 'Argentina', language: 'es' },
-  { code: 'CL', name: 'Chile', language: 'es' }, { code: 'PE', name: 'Perú', language: 'es' },
-  { code: 'EC', name: 'Ecuador', language: 'es' }, { code: 'VE', name: 'Venezuela', language: 'es' },
-  { code: 'US', name: 'Estados Unidos', language: 'en' }, { code: 'GB', name: 'Reino Unido', language: 'en' },
-  { code: 'BR', name: 'Brasil', language: 'pt' }
+/** The search is worldwide; the language only favours results spoken in it. Empty = every language. */
+const LANGUAGES: { code: string; name: string }[] = [
+  { code: '', name: 'Todos los idiomas' }, { code: 'es', name: 'Español' }, { code: 'en', name: 'Inglés' }, { code: 'pt', name: 'Portugués' }
 ]
 
 const PERIODS: { value: Period; label: string }[] = [
@@ -94,8 +96,10 @@ function ScoreBadge({ score }: { score: number }): React.JSX.Element {
 export default function YouTubeSearch({ disabled, onImport }: { disabled: boolean; onImport: (url: string) => void }): React.JSX.Element {
   const [term, setTerm] = useState('')
   const [niche, setNiche] = useState('')
-  const [region, setRegion] = useState('CO')
+  const [language, setLanguage] = useState('')
   const [period, setPeriod] = useState<Period>('week')
+  const [mode, setMode] = useState<Mode>('videos')
+  const [channelCap, setChannelCap] = useState(50_000)
   const [filters, setFilters] = useState<ResultFilters>(DEFAULT_FILTERS)
   const [showFilters, setShowFilters] = useState(false)
   const [rows, setRows] = useState<YouTubeVideo[] | null>(null)
@@ -104,19 +108,19 @@ export default function YouTubeSearch({ disabled, onImport }: { disabled: boolea
   const [error, setError] = useState('')
   const setFilter = <K extends keyof ResultFilters>(key: K, value: ResultFilters[K]): void => setFilters(f => ({ ...f, [key]: value }))
 
-  const search = async (query: string = niche || term): Promise<void> => {
+  const search = async (query: string = niche || term, forMode: Mode = mode): Promise<void> => {
     setBusy(true)
     setError('')
     setRows(null)
     setSearched(query)
     try {
-      const language = COUNTRIES.find(c => c.code === region)?.language
-      setRows(await window.cutawan.discoverYouTube(query, region, { period, order: 'views', language }))
+      setRows(await window.cutawan.discoverYouTube(query, '', { period, order: 'views', language: language || undefined, pages: forMode === 'channels' ? 2 : 1 }))
     } catch (err) { setError(err instanceof Error ? err.message : String(err)) }
     finally { setBusy(false) }
   }
   const pickNiche = (query: string): void => { setNiche(query); setTerm(''); void search(query) }
   const refine = (word: string): void => { setNiche(''); setTerm(word); void search(word) }
+  const openTrend = (word: string, next: 'videos' | 'channels'): void => { setMode(next); setNiche(word); setTerm(''); void search(word, next) }
 
   const shown = useMemo(() => filterVideos(rows ?? [], filters), [rows, filters])
   const keywords = useMemo(() => nicheKeywords(rows ?? [], searched), [rows, searched])
@@ -130,6 +134,9 @@ export default function YouTubeSearch({ disabled, onImport }: { disabled: boolea
       <span className="ml-1 font-sans text-[11px] font-normal text-zinc-500">encuentra qué videos explotan y cuáles clipear</span>
     </summary>
 
+    <div className="mt-3"><Segmented label="Qué buscar" value={mode} options={MODES} onChange={setMode} /></div>
+
+    {mode !== 'niches' && <>
     <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Nichos">
       {NICHES.map(n => <button key={n.label} type="button" disabled={disabled || busy} onClick={() => pickNiche(n.query)}
         aria-pressed={niche === n.query}
@@ -145,18 +152,20 @@ export default function YouTubeSearch({ disabled, onImport }: { disabled: boolea
         <input aria-label="Tema o nicho" className="min-w-0 flex-1 bg-transparent py-2 text-xs outline-none placeholder:text-zinc-600"
           value={term} onChange={e => { setTerm(e.target.value); setNiche('') }} placeholder="Tu nicho, tema o juego (vacío = populares del país)" />
       </div>
-      <select aria-label="País" className={control} value={region} onChange={e => setRegion(e.target.value)}>
-        {COUNTRIES.map(c => <option key={c.code} value={c.code}>{c.name}</option>)}
+      <select aria-label="Idioma" className={control} value={language} onChange={e => setLanguage(e.target.value)}>
+        {LANGUAGES.map(l => <option key={l.code} value={l.code}>{l.name}</option>)}
       </select>
       <Segmented label="Periodo" value={period} options={PERIODS} onChange={setPeriod} />
       <button disabled={disabled || busy} className="rounded-lg bg-zinc-100 px-4 py-2 font-medium disabled:opacity-50">{busy ? 'Buscando…' : 'Buscar'}</button>
     </form>
     <p className="mt-2 text-zinc-500">
-      {term.trim() || niche ? 'Videos del periodo elegido, ordenados por vistas antes de filtrar.' : 'Sin tema: los populares ahora mismo en el país (el periodo no aplica).'}
+      {term.trim() || niche ? 'Videos de todo el mundo en el periodo elegido, ordenados por vistas antes de filtrar.' : 'Sin tema: los más populares ahora mismo en los principales mercados del mundo (el periodo no aplica).'}
     </p>
+    {mode === 'channels' && <p className="mt-1 text-[11px] text-zinc-500">Para encontrar canales, elige un nicho o escribe un tema. Lee 100 videos y gasta unas 200 unidades de tu cuota diaria de YouTube.</p>}
     {error && <p role="alert" className="mt-2 text-red-400">{error}</p>}
+    </>}
 
-    {rows && rows.length > 0 && <>
+    {mode === 'videos' && rows && rows.length > 0 && <>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <select aria-label="Ordenar por" className={control} value={filters.sort} onChange={e => setFilter('sort', e.target.value as SortKey)}>
           {SORT_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -215,10 +224,10 @@ export default function YouTubeSearch({ disabled, onImport }: { disabled: boolea
       </div>}
     </>}
 
-    {rows?.length === 0 && <p className="mt-3 text-zinc-400">No se encontraron videos. Prueba otro nicho, otro país o un periodo más largo.</p>}
-    {rows && rows.length > 0 && shown.length === 0 && <p className="mt-3 text-zinc-400">Ningún video cumple los filtros. Quita alguno para ver más resultados.</p>}
+    {mode !== 'niches' && rows?.length === 0 && <p className="mt-3 text-zinc-400">No se encontraron videos. Prueba otro nicho, otro país o un periodo más largo.</p>}
+    {mode === 'videos' && rows && rows.length > 0 && shown.length === 0 && <p className="mt-3 text-zinc-400">Ningún video cumple los filtros. Quita alguno para ver más resultados.</p>}
 
-    <ul className="mt-3 max-h-[30rem] space-y-2 overflow-y-auto pr-1">{shown.map(video => {
+    {mode === 'videos' && <ul className="mt-3 max-h-[30rem] space-y-2 overflow-y-auto pr-1">{shown.map(video => {
       const score = viralScore(video)
       const ratio = outlierRatio(video)
       return <li key={video.id} className="flex gap-3 rounded-xl border border-surface-700 bg-surface-850 p-2.5">
@@ -251,6 +260,14 @@ export default function YouTubeSearch({ disabled, onImport }: { disabled: boolea
           </div>
         </div>
       </li>
-    })}</ul>
+    })}</ul>}
+
+    {mode === 'channels' && rows && rows.length > 0 && <EmergingChannels rows={rows} cap={channelCap} onCap={setChannelCap} disabled={disabled} onImport={onImport} />}
+    {mode === 'niches' && <>
+      <div className="mt-3"><select aria-label="Idioma" className={control} value={language} onChange={e => setLanguage(e.target.value)}>
+        {LANGUAGES.map(l => <option key={l.code} value={l.code}>{l.name}</option>)}
+      </select></div>
+      <TrendingNiches language={language} disabled={disabled} onPick={openTrend} />
+    </>}
   </details>
 }

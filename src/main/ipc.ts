@@ -1,4 +1,4 @@
-import { discoverYouTube } from './youtubeDiscovery'
+import { discoverTrending, discoverYouTube } from './youtubeDiscovery'
 import { listVoices, previewVoice } from './elevenVoices'
 import { activateLicense, cloudRoute, deactivateLicense, getImageCredits, getLicense, imageCreditsCheckoutUrl, refreshLicense, setLicenseCloud } from './license'
 import { brandingLogoDataUrl, designThumbnail } from './thumbnailDesign'
@@ -747,6 +747,7 @@ export function registerIpcHandlers(): void {
   handle('license:deactivate', () => { const result = deactivateLicense(); void result.then(() => reapplyEndpoints()); return result })
   handle('license:setCloud', (_event, value: boolean) => { const snapshot = setLicenseCloud(value === true); reapplyEndpoints(); return snapshot })
   handle('youtube:discover', (_event, term: string, region: string, options?: YouTubeDiscoverOptions) => discoverYouTube(getYouTubeKey(), term, region, options ?? {}))
+  handle('youtube:trending', () => discoverTrending(getYouTubeKey()))
   handle('thumbnail:design', async (_event, projectId: string, clipId: string) => {
     const project = await loadProject(projectId)
     const clip = project.clips.find(c => c.id === clipId)

@@ -6,6 +6,14 @@ the [releases page](https://github.com/JeremySNR/cutawan/releases).
 This project uses [semantic versioning](https://semver.org/), loosely: while
 still pre-1.0, minor bumps carry new features and patch bumps carry fixes.
 
+## [0.17.6] - 2026-11-30
+
+### Added
+
+- Niche finder: a new "Emerging channels" view that ranks the small channels (up to 5 thousand to 500 thousand subscribers, your choice) that are taking off right now, by growth speed, views against their audience, consistency and how young the channel is, with a button to clip their best video.
+- Niche finder: a new "Trending niches" view that lists the topics several different channels are riding at the moment worldwide, from the most popular videos of each category in the ten main markets, with links to their emerging channels and videos. It costs about 120 units of the daily YouTube quota.
+- Niche finder: the search is now worldwide instead of limited to one country, with an optional language filter; topic searches can read up to 3 pages of results, and results now include the uploader's tags and each channel's age and video count.
+
 ## [0.17.5] - 2026-11-30
 
 ### Added

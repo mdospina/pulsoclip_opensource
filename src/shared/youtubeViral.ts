@@ -76,7 +76,7 @@ export function filterVideos(videos: readonly YouTubeVideo[], filters: ResultFil
     .sort(SORTS[filters.sort])
 }
 
-const STOPWORDS = new Set((
+export const STOPWORDS = new Set((
   'para como esto esta este estos estas pero porque cuando donde desde hasta entre sobre todo todos todas toda tiene tienen ' +
   'hace hacer hay solo cada mas muy ser son fue era una unos unas del los las que con por sin nos les ' +
   'the and for with this that from your you are was were will what when how why not but have has had its into out all new ' +

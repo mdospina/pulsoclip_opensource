@@ -1,7 +1,7 @@
 # Changelog
 
 Notable changes per release. Full commit history and downloadable builds are on
-the [releases page](https://github.com/JeremySNR/cutawan/releases).
+the [releases page](https://github.com/mdospina/pulsoclip_opensource/releases).
 
 This project uses [semantic versioning](https://semver.org/), loosely: while
 still pre-1.0, minor bumps carry new features and patch bumps carry fixes.
@@ -388,7 +388,7 @@ The biggest update to how Cutawan finds and cuts clips since the first release: 
 
 ### Added
 
-- Optional **ChatGPT subscription via Codex (beta)** for analysis, with local Whisper transcription. Requires an installed, signed-in Codex CLI, Python with faster-whisper, and a downloaded speech model; see [setup instructions](https://github.com/JeremySNR/cutawan/blob/main/docs/chatgpt-subscription.md).
+- Optional **ChatGPT subscription via Codex (beta)** for analysis, with local Whisper transcription. Requires an installed, signed-in Codex CLI, Python with faster-whisper, and a downloaded speech model; see [setup instructions](https://github.com/mdospina/pulsoclip_opensource/blob/main/docs/chatgpt-subscription.md).
 - Luna with low reasoning as the subscription default, cached analysis, configurable daily request limits, and no automatic paid-API fallback.
 
 ### Validation and known limitations
@@ -571,5 +571,5 @@ The biggest update to how Cutawan finds and cuts clips since the first release: 
 ## Earlier releases
 
 0.6.14 and earlier predate this changelog. See the
-[releases page](https://github.com/JeremySNR/cutawan/releases) for the
+[releases page](https://github.com/mdospina/pulsoclip_opensource/releases) for the
 history.

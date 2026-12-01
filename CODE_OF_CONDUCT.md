@@ -59,7 +59,7 @@ representative at an online or offline event.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behaviour may be
-reported to the maintainers by contacting [@JeremySNR](https://github.com/JeremySNR)
+reported to the maintainers by contacting [@mdospina](https://github.com/mdospina)
 directly through GitHub. All complaints will be reviewed and investigated
 promptly and fairly.
 

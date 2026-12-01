@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { downloadMacInstaller, macInstaller, verifyInstaller, type ReleaseAsset } from '../src/main/macUpdate'
 
 async function main(): Promise<void> {
-  const response = await fetch('https://api.github.com/repos/JeremySNR/cutawan/releases/latest', {
+  const response = await fetch('https://api.github.com/repos/mdospina/pulsoclip_opensource/releases/latest', {
     headers: { 'User-Agent': 'PulsoClip-update-check' }, signal: AbortSignal.timeout(10_000)
   })
   if (!response.ok) throw new Error(`GitHub HTTP ${response.status}`)

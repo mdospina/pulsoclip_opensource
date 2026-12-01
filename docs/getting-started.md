@@ -4,7 +4,7 @@ PulsoClip is a desktop app. Download an installer, choose how to handle speech a
 
 ## Install the app
 
-Download the current build from [GitHub Releases](https://github.com/JeremySNR/cutawan/releases/latest). Expand **Assets** and choose the file for your computer:
+Download the current build from [GitHub Releases](https://github.com/mdospina/pulsoclip_opensource/releases/latest). Expand **Assets** and choose the file for your computer:
 
 | Platform | Choose | First launch |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ Download the current build from [GitHub Releases](https://github.com/JeremySNR/c
 | macOS, Apple Silicon (M1 or newer) | `arm64.dmg` | Move PulsoClip to Applications. The build is not signed with an Apple Developer ID or notarised yet. After trying to open it, macOS may require **System Settings → Privacy & Security → Open Anyway**. If macOS says PulsoClip "is damaged" (releases before v0.14.0), run `xattr -cr /Applications/Cutawan.app` in Terminal and open it again. Intel Macs do not currently have a published installer. |
 | Linux | `.AppImage` | Make it executable, then run it. For example, in a terminal: `chmod +x PulsoClip*.AppImage` and `./PulsoClip*.AppImage`. |
 
-Signing and notarisation are planned. Until then, only download installers from the [official release page](https://github.com/JeremySNR/cutawan/releases/latest), not a reposted copy. Builds before v0.10.0 do not have the first-run wizard; use **Settings → General → AI connection** for setup instead.
+Signing and notarisation are planned. Until then, only download installers from the [official release page](https://github.com/mdospina/pulsoclip_opensource/releases/latest), not a reposted copy. Builds before v0.10.0 do not have the first-run wizard; use **Settings → General → AI connection** for setup instead.
 
 **Mac updates:** The toolbar notifies you when a release is available. Click it to open Updates, then choose **Download Mac installer**. The app shows progress, verifies the download, and offers **Open installer**. Quit PulsoClip, then replace the app in Applications. Your projects and settings are stored separately and are preserved. The current unsigned Mac updater requires this final replacement step. Update checks run on launch and every six hours; failed checks retry automatically.
 
@@ -38,4 +38,4 @@ For either local-speech route, install Python separately first. The wizard can t
 
 The original video stays on your computer. Rendering, face tracking and export are local. On the API route, extracted audio may be sent for transcription, and transcript text and sampled frames are sent for analysis. With ChatGPT/Codex, speech stays local but transcript text and sampled frames are sent for analysis. The local-only route does not run AI clip analysis.
 
-If you hit a problem, [open a bug report](https://github.com/JeremySNR/cutawan/issues/new/choose) with your PulsoClip version, operating system and what happened. Please do not include API keys or private footage in an issue.
+If you hit a problem, [open a bug report](https://github.com/mdospina/pulsoclip_opensource/issues/new/choose) with your PulsoClip version, operating system and what happened. Please do not include API keys or private footage in an issue.

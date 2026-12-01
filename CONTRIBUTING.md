@@ -10,8 +10,8 @@ You need **Node.js 20+**. FFmpeg is bundled, so there is nothing else to
 install.
 
 ```bash
-git clone https://github.com/JeremySNR/cutawan.git
-cd cutawan
+git clone https://github.com/mdospina/pulsoclip_opensource.git
+cd pulsoclip_opensource
 npm install
 npm run dev
 ```

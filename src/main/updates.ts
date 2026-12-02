@@ -292,6 +292,8 @@ export async function downloadUpdate(): Promise<UpdateDownloadState> {
   if (downloadState.status === 'downloaded') return getUpdateDownloadState()
   const manual = app?.isPackaged && process.platform === 'darwin' && !isAutoUpdateSupported()
   if (!manual && !isAutoUpdateSupported()) throw new Error('Use the release page to update this copy.')
+  // The Mac installer of the commercial edition is not published in a GitHub repository: never fetch one from it.
+  if (manual && isPulsoClipEdition()) throw new Error('Download the new Mac installer from pulsoclip.online/mac.html.')
   setDownloadState({ status: 'downloading', progress: 0, mode: manual ? 'manual' : 'restart' })
   try {
     if (manual) {

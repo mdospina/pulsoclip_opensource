@@ -12,7 +12,11 @@ export function projectsRoot(): string {
   return join(app.getPath('userData'), 'projects')
 }
 
+/** Project ids are generated UUIDs; anything else (separators, "..", absolute paths) never reaches the disk. */
+const PROJECT_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/
+
 export function projectDir(id: string): string {
+  if (typeof id !== 'string' || !PROJECT_ID.test(id)) throw new Error('Invalid project id.')
   return join(projectsRoot(), id)
 }
 

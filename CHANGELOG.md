@@ -6,6 +6,14 @@ the [releases page](https://github.com/mdospina/pulsoclip_opensource/releases).
 This project uses [semantic versioning](https://semver.org/), loosely: while
 still pre-1.0, minor bumps carry new features and patch bumps carry fixes.
 
+## [0.17.7] - 2026-12-02
+
+### Security
+
+- Server: edits to images forward only the moderated prompt; chat requests forward only the fields the app uses, with one answer and a token ceiling; transcriptions refuse repeated fields and bill the whole MP3 duration; trial and failure limits treat an IPv6 /64 as one caller.
+- App: project ids and links given to yt-dlp are validated; the Mac manual update no longer looks at the original project's repository.
+- Details and owner actions in docs/auditoria-seguridad.md.
+
 ## [0.17.6] - 2026-11-30
 
 ### Added

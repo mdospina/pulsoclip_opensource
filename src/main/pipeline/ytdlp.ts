@@ -279,6 +279,25 @@ interface YtDlpJson {
   entries?: YtDlpJson[]
 }
 
+/**
+ * The link goes to yt-dlp last, after `--`, and only if it is a plain http(s) address: a value starting with "-"
+ * would otherwise be read as an option (--exec, --config-locations...). Exported for tests.
+ */
+export function urlArgs(url: string): string[] {
+  let parsed: URL
+  try { parsed = new URL(url.trim()) } catch { throw new YtDlpError('That is not a valid link.') }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') throw new YtDlpError('Only http and https links are supported.')
+  return ['--', parsed.href]
+}
+
+/** A page address reported by the extractor is kept only when it is a plain http(s) address. */
+export function safePageUrl(candidate: string | undefined, fallback: string): string {
+  try {
+    const parsed = new URL(candidate ?? '')
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.href : fallback
+  } catch { return fallback }
+}
+
 function baseArgs(cookieOpts: CookieAuthOptions): string[] {
   return [...pluginArgs(cookieOpts), ...cookieArgs(cookieOpts)]
 }
@@ -294,7 +313,7 @@ export async function fetchUrlMeta(
     '--no-playlist',
     '--no-warnings',
     ...baseArgs(cookieOpts),
-    url
+    ...urlArgs(url)
   ], undefined, signal)
   let data = JSON.parse(out) as YtDlpJson
 
@@ -327,7 +346,7 @@ export async function fetchUrlMeta(
     // Some extractors (notably Instagram) omit duration even while exposing
     // valid formats. The downloaded file is probed before project creation.
     durationSec: data.duration && data.duration > 0 ? data.duration : 0,
-    webpageUrl: data.webpage_url ?? data.url ?? url,
+    webpageUrl: safePageUrl(data.webpage_url ?? data.url, url),
     license: typeof data.license === 'string' && data.license.trim() ? data.license.trim() : null
   }
 }
@@ -338,7 +357,7 @@ export async function fetchLiveStreamUrl(
   url: string,
   cookieOpts: CookieAuthOptions = {}
 ): Promise<{ title: string; mediaUrl: string; httpHeaders: Record<string, string>; audioCodec?: string; broadcastId?: string }> {
-  const args = ['--no-playlist', '--no-warnings', ...baseArgs(cookieOpts), url]
+  const args = ['--no-playlist', '--no-warnings', ...baseArgs(cookieOpts), ...urlArgs(url)]
   const metadata = JSON.parse(await runYtDlp(binPath, ['-J', '-f', 'b', ...args])) as YtDlpJson
   if (!metadata.is_live) {
     throw new YtDlpError('That link does not appear to be a live stream. Check the URL and try again.')
@@ -376,7 +395,7 @@ export async function downloadUrlVideo(
       '--newline',
       ...baseArgs(cookieOpts),
       '-o', outPath,
-      url
+      ...urlArgs(url)
     ],
     (line) => {
       const match = line.match(/\[download\]\s+([\d.]+)%/)
